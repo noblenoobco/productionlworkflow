@@ -459,22 +459,40 @@ html, body {
 /* ==========================================================================
    SECTION 05C: SUPERVISOR ANIMATED WORKFLOW & MAINTENANCE MODE
    ========================================================================== */
-.wf-anim-card { margin-bottom: 16px; overflow-x: auto; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
-.wf-factory-stage { position: relative; min-width: 740px; padding: 10px 4px 6px; }
+.sup-header-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sup-workflow-only .sup-team-bundle { grid-template-columns: 1fr; padding: 0; background: transparent; border: none; }
+.sup-workflow-only .sup-team-card { display: none; }
+.sup-team-bundles-stack { display: flex; flex-direction: column; gap: 18px; margin-top: 14px; }
+.sup-team-bundle {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f1f5f9;
+  border: 1.5px solid var(--border);
+}
+@media (max-width: 1100px) {
+  .sup-team-bundle { grid-template-columns: 1fr; }
+}
+
+.wf-anim-card { margin-bottom: 0; overflow-x: auto; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); display: flex; flex-direction: column; justify-content: space-between; }
+.wf-factory-stage { position: relative; min-width: 520px; padding: 10px 2px 6px; flex: 1; display: flex; align-items: center; }
 
 @keyframes wfRollerSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.wf-pipeline-track { position: relative; z-index: 2; display: flex; align-items: stretch; justify-content: space-between; gap: 4px; }
+.wf-pipeline-track { width: 100%; position: relative; z-index: 2; display: flex; align-items: stretch; justify-content: space-between; gap: 4px; }
 .wf-node {
   flex: 1;
-  min-width: 118px;
+  min-width: 82px;
   background: #ffffff;
   border: 2px solid var(--border);
-  border-radius: 16px;
-  padding: 12px 10px 14px;
+  border-radius: 14px;
+  padding: 10px 6px 11px;
   text-align: center;
   position: relative;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
@@ -491,9 +509,9 @@ html, body {
   background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
 }
 .wf-svg-stage {
-  width: 64px;
-  height: 48px;
-  margin: 0 auto 6px;
+  width: 50px;
+  height: 38px;
+  margin: 0 auto 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -544,7 +562,7 @@ html, body {
 
 /* Realistic gliding workpiece connectors centered between stations */
 .wf-connector {
-  flex: 0 0 64px;
+  flex: 0 0 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -592,10 +610,10 @@ html, body {
   100% { background-position: 20px 0; }
 }
 @keyframes wfPartGlide {
-  0% { left: -4px; transform: scale(0.82); opacity: 0; }
-  20% { opacity: 1; transform: scale(1.04); }
-  80% { opacity: 1; transform: scale(1.04); }
-  100% { left: 42px; transform: scale(0.82); opacity: 0; }
+  0% { left: -4px; transform: scale(0.75); opacity: 0; }
+  20% { opacity: 1; transform: scale(0.92); }
+  80% { opacity: 1; transform: scale(0.92); }
+  100% { left: 14px; transform: scale(0.75); opacity: 0; }
 }
 
 /* Outbound Dispatch Manifest Loading Bay Animation */
@@ -1008,140 +1026,17 @@ html, body {
          VIEW 0C: SUPERVISOR REAL-TIME LIVE SYNC PANEL
          ====================================================================== -->
     <section id="supervisor-station-view" class="station-view hidden" aria-label="Supervisor Live Panel">
-      <div class="section-intro">
-        <h2>Supervisor Live Panel (Real-Time Sync)</h2>
-        <p>Watch the animated production line, all teams, locked work areas, and live activity in real time.</p>
+      <div class="sup-header-bar">
+        <div class="section-intro" style="margin-bottom:0;">
+          <h2>Supervisor Live Panel (Real-Time Sync)</h2>
+          <p>Watch the animated production line, all teams, locked work areas, and live activity in real time.</p>
+        </div>
+        <button type="button" id="sup-view-mode-toggle-btn" class="btn-secondary">
+          Workflow Panels Only: OFF
+        </button>
       </div>
 
-      <div id="supervisor-animated-workflow" class="card wf-anim-card">
-        <div class="card-top-row" style="margin-bottom:4px;">
-          <h3 style="margin:0;">Live Animated Workflow Process</h3>
-          <span id="wf-anim-order-badge" class="status-pill active">Order #1</span>
-        </div>
-        <div class="wf-factory-stage">
-          <div class="wf-pipeline-track">
-            <div id="wf-node-box" class="wf-node wf-done">
-              <div class="wf-svg-stage">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect x="12" y="18" width="40" height="24" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2"/>
-                  <polygon points="12,18 6,10 28,10 32,18" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
-                  <polygon points="32,18 36,10 58,10 52,18" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
-                  <g class="wf-anim-crate-brick">
-                    <rect x="23" y="6" width="18" height="10" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
-                    <rect x="26" y="3" width="5" height="3" rx="1" fill="#fb923c"/>
-                    <rect x="33" y="3" width="5" height="3" rx="1" fill="#fb923c"/>
-                  </g>
-                </svg>
-              </div>
-              <div class="wf-node-title">Supply Box</div>
-              <div id="wf-sub-box" class="wf-node-sub">Order #1 • Variant A</div>
-            </div>
-
-            <div id="wf-conn-1" class="wf-connector wf-flowing">
-              <div class="wf-track-rail"></div>
-              <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="9" width="16" height="9" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
-                <rect x="7" y="6" width="4" height="3" rx="1" fill="#fb923c"/>
-                <rect x="13" y="6" width="4" height="3" rx="1" fill="#fb923c"/>
-              </svg>
-            </div>
-
-            <div id="wf-node-w1" class="wf-node">
-              <div class="wf-svg-stage">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect x="22" y="31" width="20" height="10" rx="2" fill="#92400e" stroke="#451a03" stroke-width="1.5"/>
-                  <rect x="22" y="21" width="20" height="10" rx="2" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
-                  <g class="wf-anim-brick-top">
-                    <rect x="22" y="10" width="20" height="10" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1.5"/>
-                    <rect x="26" y="7" width="4" height="3" rx="1" fill="#fdba74"/>
-                    <rect x="34" y="7" width="4" height="3" rx="1" fill="#fdba74"/>
-                  </g>
-                </svg>
-              </div>
-              <div class="wf-node-title">Worker 1</div>
-              <div id="wf-sub-w1" class="wf-node-sub">0 / 4 Legs</div>
-            </div>
-
-            <div id="wf-conn-2" class="wf-connector">
-              <div class="wf-track-rail"></div>
-              <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="6" width="6" height="14" rx="1.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.2"/>
-                <rect x="14" y="6" width="6" height="14" rx="1.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.2"/>
-              </svg>
-            </div>
-
-            <div id="wf-node-w2" class="wf-node">
-              <div class="wf-svg-stage">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect x="16" y="28" width="8" height="14" rx="2" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
-                  <rect x="40" y="28" width="8" height="14" rx="2" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
-                  <g class="wf-anim-seat-snap">
-                    <rect x="12" y="17" width="40" height="10" rx="3" fill="#0284c7" stroke="#075985" stroke-width="1.5"/>
-                    <rect x="18" y="14" width="6" height="3" rx="1" fill="#38bdf8"/>
-                    <rect x="29" y="14" width="6" height="3" rx="1" fill="#38bdf8"/>
-                    <rect x="40" y="14" width="6" height="3" rx="1" fill="#38bdf8"/>
-                  </g>
-                </svg>
-              </div>
-              <div class="wf-node-title">Worker 2</div>
-              <div id="wf-sub-w2" class="wf-node-sub">Waiting</div>
-            </div>
-
-            <div id="wf-conn-3" class="wf-connector">
-              <div class="wf-track-rail"></div>
-              <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="10" width="16" height="5" rx="1.5" fill="#0284c7" stroke="#075985" stroke-width="1.2"/>
-                <rect x="6" y="15" width="4" height="6" rx="1" fill="#ea580c"/>
-                <rect x="14" y="15" width="4" height="6" rx="1" fill="#ea580c"/>
-              </svg>
-            </div>
-
-            <div id="wf-node-w3" class="wf-node">
-              <div class="wf-svg-stage">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect x="18" y="30" width="7" height="12" rx="1.5" fill="#eab308" stroke="#854d0e" stroke-width="1.4"/>
-                  <rect x="39" y="30" width="7" height="12" rx="1.5" fill="#eab308" stroke="#854d0e" stroke-width="1.4"/>
-                  <rect x="15" y="22" width="34" height="8" rx="2" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
-                  <g class="wf-anim-backrest">
-                    <rect x="15" y="7" width="10" height="15" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
-                  </g>
-                  <line class="wf-qc-laser" x1="10" y1="24" x2="54" y2="24" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 2"/>
-                </svg>
-              </div>
-              <div class="wf-node-title">Worker 3</div>
-              <div id="wf-sub-w3" class="wf-node-sub">Waiting</div>
-            </div>
-
-            <div id="wf-conn-4" class="wf-connector">
-              <div class="wf-track-rail"></div>
-              <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="10" rx="1" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
-                <rect x="6" y="12" width="12" height="4" rx="1" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
-                <rect x="7" y="16" width="3" height="5" fill="#eab308"/>
-                <rect x="14" y="16" width="3" height="5" fill="#eab308"/>
-              </svg>
-            </div>
-
-            <div id="wf-node-ship" class="wf-node">
-              <div class="wf-svg-stage">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <g class="wf-anim-truck-body">
-                    <rect x="6" y="14" width="34" height="20" rx="3" fill="#0284c7" stroke="#0f172a" stroke-width="1.6"/>
-                    <path d="M40 20 H53 L58 26 V34 H40 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6"/>
-                    <rect x="43" y="22" width="8" height="5" rx="1" fill="#e0f2fe"/>
-                  </g>
-                  <circle class="wf-anim-wheel" cx="17" cy="36" r="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-                  <circle class="wf-anim-wheel" cx="48" cy="36" r="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
-                </svg>
-              </div>
-              <div class="wf-node-title">Shipping Truck</div>
-              <div id="wf-sub-ship" class="wf-node-sub">0 / 8 Shipped</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="overview-grid">
+      <div id="sup-kpi-row" class="overview-grid">
         <div class="card">
           <span class="station-tag">Active Teams</span>
           <div id="sup-kpi-teams" class="counter-huge" style="margin-top:8px;">0</div>
@@ -1160,9 +1055,9 @@ html, body {
         </div>
       </div>
 
-      <div id="supervisor-teams-live-grid" class="teams-grid"></div>
+      <div id="supervisor-teams-live-grid" class="sup-team-bundles-stack"></div>
 
-      <div class="card" style="margin-top:16px;">
+      <div id="supervisor-activity-card" class="card" style="margin-top:16px;">
         <h3 style="margin:0 0 10px;">Live Activity Feed (All Teams)</h3>
         <div id="supervisor-live-activity-feed" class="admin-table-wrap"></div>
       </div>
@@ -2500,7 +2395,7 @@ const broadcast = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel
 const appStore = {
   state: createDefaultState(),
   activeStation: "overview",
-  currentOperatorId: "supervisor",
+  currentOperatorId: "worker-01",
   isAdmin: false,
   adminRole: "none", // "none" | "main" | "second"
   firebaseReady: false,
@@ -2842,10 +2737,14 @@ function renderAssetSlot(slotEl, customUrl, fallbackSvg) {
 function renderOperatorDropdown() {
   const selectEl = document.getElementById("active-worker-select");
   if (!selectEl) return;
-  const accounts = appStore.state.workerAccounts || [];
+  const allAccounts = appStore.state.workerAccounts || [];
+  const showSupervisorOption = appStore.activeStation === "overview" && appStore.isAnyAdmin();
+  const visibleAccounts = showSupervisorOption
+    ? allAccounts
+    : allAccounts.filter((acc) => acc.role !== "supervisor");
   const currentVal = appStore.currentOperatorId;
 
-  selectEl.innerHTML = accounts
+  selectEl.innerHTML = visibleAccounts
     .map((acc) => {
       const roleTag = acc.role === "supervisor" ? "Supervisor" : "Operator";
       const statusTag = acc.active ? "" : " (Disabled)";
@@ -2853,11 +2752,11 @@ function renderOperatorDropdown() {
     })
     .join("");
 
-  if (accounts.some((a) => a.id === currentVal)) {
+  if (visibleAccounts.some((a) => a.id === currentVal)) {
     selectEl.value = currentVal;
-  } else if (accounts.length > 0) {
-    appStore.currentOperatorId = accounts[0].id;
-    selectEl.value = accounts[0].id;
+  } else if (visibleAccounts.length > 0) {
+    appStore.currentOperatorId = visibleAccounts[0].id;
+    selectEl.value = visibleAccounts[0].id;
   }
 }
 
@@ -4321,6 +4220,7 @@ function initWorker3() {
 // ============================================================================
 // SECTION 01: LIVE TEAM SELECTION, SLOT LOCKING & SUPERVISOR REAL-TIME PANEL
 // ============================================================================
+let supervisorWorkflowOnly = false;
 const WORK_AREA_CYCLE = ["worker1", "worker2", "worker3", "qc_support"];
 const WORK_AREA_LABELS = {
   worker1: "Worker 1 (Legs)",
@@ -4474,6 +4374,18 @@ function renderSupervisorPanel() {
   const kpiOpen = document.getElementById("sup-kpi-open");
   const kpiShipped = document.getElementById("sup-kpi-shipped");
 
+  const supView = document.getElementById("supervisor-station-view");
+  const kpiRow = document.getElementById("sup-kpi-row");
+  const actCard = document.getElementById("supervisor-activity-card");
+  const toggleBtn = document.getElementById("sup-view-mode-toggle-btn");
+  if (supView) supView.classList.toggle("sup-workflow-only", supervisorWorkflowOnly);
+  if (kpiRow) kpiRow.classList.toggle("hidden", supervisorWorkflowOnly);
+  if (actCard) actCard.classList.toggle("hidden", supervisorWorkflowOnly);
+  if (toggleBtn) {
+    toggleBtn.textContent = supervisorWorkflowOnly ? "Workflow Panels Only: ON" : "Workflow Panels Only: OFF";
+    toggleBtn.className = supervisorWorkflowOnly ? "btn-primary" : "btn-secondary";
+  }
+
   if (!appStore.canAccessSupervisorPanel()) {
     if (kpiTeams) kpiTeams.textContent = "Locked";
     if (kpiPeople) kpiPeople.textContent = "--";
@@ -4503,49 +4415,6 @@ function renderSupervisorPanel() {
   if (kpiOpen) kpiOpen.textContent = String(Math.max(0, totalSlots - filledSlots));
   if (kpiShipped) kpiShipped.textContent = `${totalShipped} / ${(appStore.state.shippingTracker && appStore.state.shippingTracker.totalTarget) || 8}`;
 
-  // Update Live Animated Workflow Process
-  const st = appStore.state;
-  const w1Batch = st.worker1CurrentBatch || {};
-  const w2Buf = st.worker2IncomingBuffer;
-  const w3Buf = st.worker3IncomingBuffer;
-  const shipped = (st.shippingTracker && st.shippingTracker.shippedCount) || 0;
-  const target = (st.shippingTracker && st.shippingTracker.totalTarget) || 8;
-
-  const wfOrderBadge = document.getElementById("wf-anim-order-badge");
-  const wfSubBox = document.getElementById("wf-sub-box");
-  const wfSubW1 = document.getElementById("wf-sub-w1");
-  const wfSubW2 = document.getElementById("wf-sub-w2");
-  const wfSubW3 = document.getElementById("wf-sub-w3");
-  const wfSubShip = document.getElementById("wf-sub-ship");
-
-  if (wfOrderBadge) wfOrderBadge.textContent = `Order #${w1Batch.sequenceNumber || 1}`;
-  if (wfSubBox) wfSubBox.textContent = `Order #${w1Batch.sequenceNumber || 1} • Variant ${w1Batch.variant || "A"}`;
-  if (wfSubW1) wfSubW1.textContent = `${w1Batch.legsCompleted || 0} / 4 Legs${w1Batch.qcPassed ? " • QC OK" : ""}`;
-  if (wfSubW2) wfSubW2.textContent = w2Buf ? `Assembling ${w2Buf.batchId}` : "Waiting for W1";
-  if (wfSubW3) wfSubW3.textContent = w3Buf ? `Finalizing ${w3Buf.batchId}` : "Waiting for W2";
-  if (wfSubShip) wfSubShip.textContent = `${shipped} / ${target} Shipped`;
-
-  const setNode = (id, stateCls) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove("wf-active", "wf-done");
-    if (stateCls) el.classList.add(stateCls);
-  };
-  const setConn = (id, flowing) => {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle("wf-flowing", Boolean(flowing));
-  };
-
-  setNode("wf-node-box", "wf-done");
-  setConn("wf-conn-1", true);
-  setNode("wf-node-w1", w1Batch.qcPassed && w1Batch.legsCompleted === 4 ? "wf-done" : "wf-active");
-  setConn("wf-conn-2", Boolean(w2Buf) || (w1Batch.legsCompleted || 0) > 0);
-  setNode("wf-node-w2", w2Buf ? "wf-active" : "");
-  setConn("wf-conn-3", Boolean(w3Buf) || Boolean(w2Buf));
-  setNode("wf-node-w3", w3Buf ? "wf-active" : "");
-  setConn("wf-conn-4", shipped > 0 || Boolean(w3Buf));
-  setNode("wf-node-ship", shipped > 0 ? "wf-done" : "");
-
   if (!container) return;
 
   if (teams.length === 0) {
@@ -4553,17 +4422,32 @@ function renderSupervisorPanel() {
     return;
   }
 
+  const st = appStore.state;
+  const target = (st.shippingTracker && st.shippingTracker.totalTarget) || 8;
+
   container.innerHTML = teams
     .map((team) => {
       const slots = team.slots || [];
       const filled = slots.filter((s) => Boolean(s.occupiedByName)).length;
       const stats = team.stats || { legsBuilt: 0, seatBasesDone: 0, chairsShipped: 0, lastActivity: "Waiting to start" };
-
-      const hasW1 = slots.some((s) => s.workArea === "worker1" && s.occupiedByName);
-      const hasW2 = slots.some((s) => s.workArea === "worker2" && s.occupiedByName);
-      const hasW3 = slots.some((s) => s.workArea === "worker3" && s.occupiedByName);
+      const w1Slot = slots.find((s) => s.workArea === "worker1" && s.occupiedByName);
+      const w2Slot = slots.find((s) => s.workArea === "worker2" && s.occupiedByName);
+      const w3Slot = slots.find((s) => s.workArea === "worker3" && s.occupiedByName);
       const hasQC = slots.some((s) => s.workArea === "qc_support" && s.occupiedByName);
-      const isTeamActive = filled > 0 || (stats.legsBuilt || 0) > 0 || (stats.seatBasesDone || 0) > 0 || (stats.chairsShipped || 0) > 0;
+      const legs = stats.legsBuilt || 0;
+      const bases = stats.seatBasesDone || 0;
+      const teamShipped = stats.chairsShipped || 0;
+      const isTeamActive = filled > 0 || legs > 0 || bases > 0 || teamShipped > 0;
+
+      const w1State = w1Slot ? "wf-active" : legs > 0 ? "wf-done" : "";
+      const w2State = w2Slot ? "wf-active" : bases > 0 ? "wf-done" : "";
+      const w3State = w3Slot ? "wf-active" : teamShipped > 0 ? "wf-done" : "";
+      const shipState = teamShipped > 0 ? "wf-done" : "";
+
+      const flow1 = Boolean(w1Slot) || legs > 0;
+      const flow2 = legs > 0 || Boolean(w2Slot);
+      const flow3 = bases > 0 || Boolean(w3Slot);
+      const flow4 = teamShipped > 0 || Boolean(w3Slot);
 
       const memberRows = slots
         .map((s) => {
@@ -4586,49 +4470,179 @@ function renderSupervisorPanel() {
         .join("");
 
       return `
-        <div class="card sup-team-card ${isTeamActive ? "team-has-active" : ""}">
-          <div class="card-top-row" style="margin-bottom:10px;">
-            <div>
-              <h3 style="margin:0;">${isTeamActive ? `<span class="live-heartbeat-dot"></span>` : ""}${team.name}</h3>
-              <small class="muted-text">${filled} of ${slots.length} slots filled</small>
+        <div class="sup-team-bundle">
+          <div class="card wf-anim-card">
+            <div class="card-top-row" style="margin-bottom:4px;">
+              <h3 style="margin:0;">Live Animated Workflow Process — ${team.name}</h3>
+              <span class="status-pill ${filled > 0 ? "active" : "pending"}">${filled} / ${slots.length} Active • ${teamShipped} Shipped</span>
             </div>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span class="status-pill ${filled >= slots.length ? "passed" : "active"}">${filled >= slots.length ? "FULL" : "OPEN"}</span>
-              <button type="button" class="btn-mini" data-sup-delete-team="${team.id}" style="color:#dc2626;">Delete</button>
+            <div class="wf-factory-stage">
+              <div class="wf-pipeline-track">
+                <div class="wf-node wf-done">
+                  <div class="wf-svg-stage">
+                    <svg viewBox="0 0 64 48" aria-hidden="true">
+                      <rect x="12" y="18" width="40" height="24" rx="4" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+                      <polygon points="12,18 6,10 28,10 32,18" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+                      <polygon points="32,18 36,10 58,10 52,18" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/>
+                      <g class="wf-anim-crate-brick">
+                        <rect x="23" y="6" width="18" height="10" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
+                        <rect x="26" y="3" width="5" height="3" rx="1" fill="#fb923c"/>
+                        <rect x="33" y="3" width="5" height="3" rx="1" fill="#fb923c"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="wf-node-title">Supply Box</div>
+                  <div class="wf-node-sub">Order #${teamShipped + 1}</div>
+                </div>
+
+                <div class="wf-connector ${flow1 ? "wf-flowing" : ""}">
+                  <div class="wf-track-rail"></div>
+                  <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="9" width="16" height="9" rx="2" fill="#ea580c" stroke="#9a3412" stroke-width="1.5"/>
+                    <rect x="7" y="6" width="4" height="3" rx="1" fill="#fb923c"/>
+                    <rect x="13" y="6" width="4" height="3" rx="1" fill="#fb923c"/>
+                  </svg>
+                </div>
+
+                <div class="wf-node ${w1State}">
+                  <div class="wf-svg-stage">
+                    <svg viewBox="0 0 64 48" aria-hidden="true">
+                      <rect x="22" y="31" width="20" height="10" rx="2" fill="#92400e" stroke="#451a03" stroke-width="1.5"/>
+                      <rect x="22" y="21" width="20" height="10" rx="2" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
+                      <g class="wf-anim-brick-top">
+                        <rect x="22" y="10" width="20" height="10" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="1.5"/>
+                        <rect x="26" y="7" width="4" height="3" rx="1" fill="#fdba74"/>
+                        <rect x="34" y="7" width="4" height="3" rx="1" fill="#fdba74"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="wf-node-title">Worker 1</div>
+                  <div class="wf-node-sub">${w1Slot ? `${w1Slot.occupiedByName} • ` : ""}${legs} Legs</div>
+                </div>
+
+                <div class="wf-connector ${flow2 ? "wf-flowing" : ""}">
+                  <div class="wf-track-rail"></div>
+                  <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="6" width="6" height="14" rx="1.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.2"/>
+                    <rect x="14" y="6" width="6" height="14" rx="1.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.2"/>
+                  </svg>
+                </div>
+
+                <div class="wf-node ${w2State}">
+                  <div class="wf-svg-stage">
+                    <svg viewBox="0 0 64 48" aria-hidden="true">
+                      <rect x="16" y="28" width="8" height="14" rx="2" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
+                      <rect x="40" y="28" width="8" height="14" rx="2" fill="#ea580c" stroke="#7c2d12" stroke-width="1.5"/>
+                      <g class="wf-anim-seat-snap">
+                        <rect x="12" y="17" width="40" height="10" rx="3" fill="#0284c7" stroke="#075985" stroke-width="1.5"/>
+                        <rect x="18" y="14" width="6" height="3" rx="1" fill="#38bdf8"/>
+                        <rect x="29" y="14" width="6" height="3" rx="1" fill="#38bdf8"/>
+                        <rect x="40" y="14" width="6" height="3" rx="1" fill="#38bdf8"/>
+                      </g>
+                    </svg>
+                  </div>
+                  <div class="wf-node-title">Worker 2</div>
+                  <div class="wf-node-sub">${w2Slot ? `${w2Slot.occupiedByName} • ` : ""}${bases} Bases</div>
+                </div>
+
+                <div class="wf-connector ${flow3 ? "wf-flowing" : ""}">
+                  <div class="wf-track-rail"></div>
+                  <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="5" rx="1.5" fill="#0284c7" stroke="#075985" stroke-width="1.2"/>
+                    <rect x="6" y="15" width="4" height="6" rx="1" fill="#ea580c"/>
+                    <rect x="14" y="15" width="4" height="6" rx="1" fill="#ea580c"/>
+                  </svg>
+                </div>
+
+                <div class="wf-node ${w3State}">
+                  <div class="wf-svg-stage">
+                    <svg viewBox="0 0 64 48" aria-hidden="true">
+                      <rect x="18" y="30" width="7" height="12" rx="1.5" fill="#eab308" stroke="#854d0e" stroke-width="1.4"/>
+                      <rect x="39" y="30" width="7" height="12" rx="1.5" fill="#eab308" stroke="#854d0e" stroke-width="1.4"/>
+                      <rect x="15" y="22" width="34" height="8" rx="2" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+                      <g class="wf-anim-backrest">
+                        <rect x="15" y="7" width="10" height="15" rx="2" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+                      </g>
+                      <line class="wf-qc-laser" x1="10" y1="24" x2="54" y2="24" stroke="#10b981" stroke-width="2.5" stroke-dasharray="4 2"/>
+                    </svg>
+                  </div>
+                  <div class="wf-node-title">Worker 3</div>
+                  <div class="wf-node-sub">${w3Slot ? `${w3Slot.occupiedByName} • ` : ""}${teamShipped} Chairs</div>
+                </div>
+
+                <div class="wf-connector ${flow4 ? "wf-flowing" : ""}">
+                  <div class="wf-track-rail"></div>
+                  <svg class="wf-packet-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="4" width="4" height="10" rx="1" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+                    <rect x="6" y="12" width="12" height="4" rx="1" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
+                    <rect x="7" y="16" width="3" height="5" fill="#eab308"/>
+                    <rect x="14" y="16" width="3" height="5" fill="#eab308"/>
+                  </svg>
+                </div>
+
+                <div class="wf-node ${shipState}">
+                  <div class="wf-svg-stage">
+                    <svg viewBox="0 0 64 48" aria-hidden="true">
+                      <g class="wf-anim-truck-body">
+                        <rect x="6" y="14" width="34" height="20" rx="3" fill="#0284c7" stroke="#0f172a" stroke-width="1.6"/>
+                        <path d="M40 20 H53 L58 26 V34 H40 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.6"/>
+                        <rect x="43" y="22" width="8" height="5" rx="1" fill="#e0f2fe"/>
+                      </g>
+                      <circle class="wf-anim-wheel" cx="17" cy="36" r="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+                      <circle class="wf-anim-wheel" cx="48" cy="36" r="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5"/>
+                    </svg>
+                  </div>
+                  <div class="wf-node-title">Shipping</div>
+                  <div class="wf-node-sub">${teamShipped} / ${target}</div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="team-mini-flow" aria-label="Team live workflow animation">
-            <div class="tmf-step ${hasW1 ? "tmf-live" : (stats.legsBuilt || 0) > 0 ? "tmf-done" : ""}">
-              <span class="tmf-dot"></span><span>W1</span>
+          <div class="card sup-team-card ${isTeamActive ? "team-has-active" : ""}">
+            <div class="card-top-row" style="margin-bottom:10px;">
+              <div>
+                <h3 style="margin:0;">${isTeamActive ? `<span class="live-heartbeat-dot"></span>` : ""}${team.name}</h3>
+                <small class="muted-text">${filled} of ${slots.length} slots filled</small>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="status-pill ${filled >= slots.length ? "passed" : "active"}">${filled >= slots.length ? "FULL" : "OPEN"}</span>
+                <button type="button" class="btn-mini" data-sup-delete-team="${team.id}" style="color:#dc2626;">Delete</button>
+              </div>
             </div>
-            <div class="tmf-beam ${hasW1 || (stats.legsBuilt || 0) > 0 ? "tmf-beam-on" : ""}"></div>
-            <div class="tmf-step ${hasW2 ? "tmf-live" : (stats.seatBasesDone || 0) > 0 ? "tmf-done" : ""}">
-              <span class="tmf-dot"></span><span>W2</span>
-            </div>
-            <div class="tmf-beam ${hasW2 || (stats.seatBasesDone || 0) > 0 ? "tmf-beam-on" : ""}"></div>
-            <div class="tmf-step ${hasW3 ? "tmf-live" : (stats.chairsShipped || 0) > 0 ? "tmf-done" : ""}">
-              <span class="tmf-dot"></span><span>W3</span>
-            </div>
-            <div class="tmf-beam ${hasW3 || hasQC || (stats.chairsShipped || 0) > 0 ? "tmf-beam-on" : ""}"></div>
-            <div class="tmf-step ${hasQC ? "tmf-live" : (stats.chairsShipped || 0) > 0 ? "tmf-done" : ""}">
-              <span class="tmf-dot"></span><span>QC</span>
-            </div>
-          </div>
 
-          <div class="sup-stats-strip">
-            <div class="sup-stat-box ${(stats.legsBuilt || 0) > 0 ? "stat-active" : ""}"><span>Legs Built</span><strong>${stats.legsBuilt || 0}</strong></div>
-            <div class="sup-stat-box ${(stats.seatBasesDone || 0) > 0 ? "stat-active" : ""}"><span>Seat Bases</span><strong>${stats.seatBasesDone || 0}</strong></div>
-            <div class="sup-stat-box ${(stats.chairsShipped || 0) > 0 ? "stat-active" : ""}"><span>Shipped</span><strong>${stats.chairsShipped || 0}</strong></div>
-          </div>
+            <div class="team-mini-flow" aria-label="Team live workflow animation">
+              <div class="tmf-step ${w1Slot ? "tmf-live" : legs > 0 ? "tmf-done" : ""}">
+                <span class="tmf-dot"></span><span>W1</span>
+              </div>
+              <div class="tmf-beam ${w1Slot || legs > 0 ? "tmf-beam-on" : ""}"></div>
+              <div class="tmf-step ${w2Slot ? "tmf-live" : bases > 0 ? "tmf-done" : ""}">
+                <span class="tmf-dot"></span><span>W2</span>
+              </div>
+              <div class="tmf-beam ${w2Slot || bases > 0 ? "tmf-beam-on" : ""}"></div>
+              <div class="tmf-step ${w3Slot ? "tmf-live" : teamShipped > 0 ? "tmf-done" : ""}">
+                <span class="tmf-dot"></span><span>W3</span>
+              </div>
+              <div class="tmf-beam ${w3Slot || hasQC || teamShipped > 0 ? "tmf-beam-on" : ""}"></div>
+              <div class="tmf-step ${hasQC ? "tmf-live" : teamShipped > 0 ? "tmf-done" : ""}">
+                <span class="tmf-dot"></span><span>QC</span>
+              </div>
+            </div>
 
-          <p class="muted-text" style="margin:8px 0;">${isTeamActive ? `<span class="live-heartbeat-dot"></span>` : ""}Latest: <strong>${stats.lastActivity || "No activity yet"}</strong></p>
+            <div class="sup-stats-strip">
+              <div class="sup-stat-box ${legs > 0 ? "stat-active" : ""}"><span>Legs Built</span><strong>${legs}</strong></div>
+              <div class="sup-stat-box ${bases > 0 ? "stat-active" : ""}"><span>Seat Bases</span><strong>${bases}</strong></div>
+              <div class="sup-stat-box ${teamShipped > 0 ? "stat-active" : ""}"><span>Shipped</span><strong>${teamShipped}</strong></div>
+            </div>
 
-          <div class="admin-table-wrap">
-            <table class="admin-table">
-              <thead><tr><th>Slot</th><th>Work Area</th><th>Operator</th><th>Action</th></tr></thead>
-              <tbody>${memberRows}</tbody>
-            </table>
+            <p class="muted-text" style="margin:8px 0;">${isTeamActive ? `<span class="live-heartbeat-dot"></span>` : ""}Latest: <strong>${stats.lastActivity || "No activity yet"}</strong></p>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Slot</th><th>Work Area</th><th>Operator</th><th>Action</th></tr></thead>
+                <tbody>${memberRows}</tbody>
+              </table>
+            </div>
           </div>
         </div>
       `;
@@ -4756,6 +4770,14 @@ async function handleLeaveCurrentSlot() {
 }
 
 function initTeams() {
+  const supToggleBtn = document.getElementById("sup-view-mode-toggle-btn");
+  if (supToggleBtn) {
+    supToggleBtn.addEventListener("click", () => {
+      supervisorWorkflowOnly = !supervisorWorkflowOnly;
+      renderSupervisorPanel();
+    });
+  }
+
   const form = document.getElementById("create-team-form");
   if (form) {
     form.addEventListener("submit", async (e) => {
