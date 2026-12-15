@@ -391,7 +391,7 @@ html, body {
 .image-slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .image-slot-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; background: var(--surface-soft); display: flex; flex-direction: column; gap: 8px; }
 .image-slot-preview { height: 100px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.image-slot-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.image-slot-preview img, .image-slot-preview svg { max-width: 100%; max-height: 100%; object-fit: contain; }
 
 .sequence-editor-columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .admin-seq-row { display: grid; grid-template-columns: 32px 1fr 1fr 56px; gap: 5px; align-items: center; margin-bottom: 6px; }
@@ -2149,10 +2149,12 @@ function renderWorker1() {
 
   const visualEl = document.getElementById("worker1-assembly-visual");
   if (visualEl) {
-    if (instr.worker1AssemblyImage) {
-      visualEl.innerHTML = `<img src="${instr.worker1AssemblyImage}" alt="Worker 1 Assembly Instruction" />`;
+    const v = batch.variant || "A";
+    const customImg = v === "B" ? instr.worker1AssemblyImageB : instr.worker1AssemblyImageA;
+    if (customImg) {
+      visualEl.innerHTML = `<img src="${customImg}" alt="Worker 1 Assembly Instruction (Variant ${v})" />`;
     } else {
-      visualEl.innerHTML = getWorker1LegStackSvg(batch.variant || "A");
+      visualEl.innerHTML = getWorker1LegStackSvg(v);
     }
   }
 
@@ -2406,6 +2408,7 @@ function initWorker1() {
           // Populate Worker 2 incoming WIP buffer
           st.worker2IncomingBuffer = {
             batchId: current.batchId,
+            sequenceNumber: current.sequenceNumber,
             variant: current.variant,
             quantity: 4,
             handoffStatus: "RECEIVED",
@@ -2517,7 +2520,9 @@ function renderWorker2() {
   const activeItem = seqList.find((x) => x.seq === activeSeq) || seqList[0];
   const orderBadge = document.getElementById("worker2-active-order-badge");
   if (orderBadge && activeItem) {
-    orderBadge.textContent = `Order #${activeItem.seq} • Variant ${activeItem.variant}`;
+    const displaySeq = (buffer && buffer.sequenceNumber) || activeItem.seq;
+    const displayVar = (buffer && buffer.variant) || activeItem.variant;
+    orderBadge.textContent = `Order #${displaySeq} • Variant ${displayVar}`;
   }
 
   // 3. Process Sequence Step 1, 2, 3 Visuals (Custom Admin Image or Default SVG)
@@ -2526,19 +2531,22 @@ function renderWorker2() {
   const step3Visual = document.getElementById("worker2-step3-visual");
 
   const activeVariant = (buffer && buffer.variant) || (activeItem && activeItem.variant) || "A";
+  const s1Custom = activeVariant === "B" ? instr.worker2Step1ImageB : instr.worker2Step1ImageA;
+  const s2Custom = activeVariant === "B" ? instr.worker2Step2ImageB : instr.worker2Step2ImageA;
+  const s3Custom = activeVariant === "B" ? instr.worker2Step3ImageB : instr.worker2Step3ImageA;
   if (step1Visual) {
-    step1Visual.innerHTML = instr.worker2Step1Image
-      ? `<img src="${instr.worker2Step1Image}" alt="Step 1: Make Seat Frame" />`
+    step1Visual.innerHTML = s1Custom
+      ? `<img src="${s1Custom}" alt="Step 1: Make Seat Frame (Variant ${activeVariant})" />`
       : getWorker2Step1Svg(activeVariant);
   }
   if (step2Visual) {
-    step2Visual.innerHTML = instr.worker2Step2Image
-      ? `<img src="${instr.worker2Step2Image}" alt="Step 2: Flip and Attach 4 Legs" />`
+    step2Visual.innerHTML = s2Custom
+      ? `<img src="${s2Custom}" alt="Step 2: Flip and Attach 4 Legs (Variant ${activeVariant})" />`
       : getWorker2Step2Svg(activeVariant);
   }
   if (step3Visual) {
-    step3Visual.innerHTML = instr.worker2Step3Image
-      ? `<img src="${instr.worker2Step3Image}" alt="Step 3: Flip Upright Seat Base Complete" />`
+    step3Visual.innerHTML = s3Custom
+      ? `<img src="${s3Custom}" alt="Step 3: Flip Upright Seat Base Complete (Variant ${activeVariant})" />`
       : getWorker2Step3Svg(activeVariant);
   }
 
@@ -2791,6 +2799,7 @@ function initWorker2() {
           // Populate Worker 3 incoming buffer for Final Assembly
           st.worker3IncomingBuffer = {
             batchId: bId,
+            sequenceNumber: st.worker2IncomingBuffer.sequenceNumber || st.activeWorker2Seq,
             variant: st.worker2IncomingBuffer.variant,
             receivedTimestamp: handoffTime
           };
@@ -2893,9 +2902,10 @@ function renderWorker3() {
   const activeItem = seqList.find((x) => x.seq === activeSeq) || seqList[0];
   const orderBadge = document.getElementById("worker3-active-order-badge");
   if (orderBadge && activeItem) {
+    const displaySeq = (buffer && buffer.sequenceNumber) || activeItem.seq;
     orderBadge.textContent = buffer
-      ? `Order #${activeItem.seq} • ${buffer.batchId} (Variant ${buffer.variant})`
-      : `Order #${activeItem.seq} • Awaiting Seat Base from Worker 2`;
+      ? `Order #${displaySeq} • ${buffer.batchId} (Variant ${buffer.variant})`
+      : `Order #${displaySeq} • Awaiting Seat Base from Worker 2`;
   }
 
 
@@ -2905,20 +2915,23 @@ function renderWorker3() {
   const step2Visual = document.getElementById("worker3-step2-visual");
   const step3Visual = document.getElementById("worker3-step3-visual");
 
-  const activeVariant = (buffer && buffer.variant) || (activeItem && activeItem.variant) || "B";
+  const activeVariant = (buffer && buffer.variant) || (state.worker2IncomingBuffer && state.worker2IncomingBuffer.variant) || (state.worker1CurrentBatch && state.worker1CurrentBatch.variant) || (activeItem && activeItem.variant) || "A";
+  const s1Custom = activeVariant === "B" ? instr.worker3Step1ImageB : instr.worker3Step1ImageA;
+  const s2Custom = activeVariant === "B" ? instr.worker3Step2ImageB : instr.worker3Step2ImageA;
+  const s3Custom = activeVariant === "B" ? instr.worker3Step3ImageB : instr.worker3Step3ImageA;
   if (step1Visual) {
-    step1Visual.innerHTML = instr.worker3Step1Image
-      ? `<img src="${instr.worker3Step1Image}" alt="Step 1: Assemble Backrest" />`
+    step1Visual.innerHTML = s1Custom
+      ? `<img src="${s1Custom}" alt="Step 1: Assemble Backrest (Variant ${activeVariant})" />`
       : getWorker3Step1Svg(activeVariant);
   }
   if (step2Visual) {
-    step2Visual.innerHTML = instr.worker3Step2Image
-      ? `<img src="${instr.worker3Step2Image}" alt="Step 2: Attach to Worker 2 Seat Base" />`
+    step2Visual.innerHTML = s2Custom
+      ? `<img src="${s2Custom}" alt="Step 2: Attach to Worker 2 Seat Base (Variant ${activeVariant})" />`
       : getWorker3Step2Svg(activeVariant);
   }
   if (step3Visual) {
-    step3Visual.innerHTML = instr.worker3Step3Image
-      ? `<img src="${instr.worker3Step3Image}" alt="Step 3: Completed LEGO Chair" />`
+    step3Visual.innerHTML = s3Custom
+      ? `<img src="${s3Custom}" alt="Step 3: Completed LEGO Chair (Variant ${activeVariant})" />`
       : getWorker3Step3Svg(activeVariant);
   }
 
@@ -3814,21 +3827,29 @@ function initTeams() {
 // ============================================================================
 
 
+
 const IMAGE_SLOTS = [
-  { key: "variantAImage", label: "Variant A Thumbnail (Brown/Orange)" },
-  { key: "variantBImage", label: "Variant B Thumbnail (Yellow/Green)" },
-  { key: "worker1AssemblyImage", label: "Worker 1: 3-Brick Leg Illustration" },
-  { key: "worker2Step1Image", label: "Worker 2 Step 1: Make Seat Frame" },
-  { key: "worker2Step2Image", label: "Worker 2 Step 2: Flip & Attach 4 Legs" },
-  { key: "worker2Step3Image", label: "Worker 2 Step 3: Flip Upright Complete" },
-  { key: "worker3Step1Image", label: "Worker 3 Step 1: Assemble Backrest" },
-  { key: "worker3Step2Image", label: "Worker 3 Step 2: Attach to Seat Base" },
-  { key: "worker3Step3Image", label: "Worker 3 Step 3: Completed LEGO Chair" },
-  { key: "stationBoxIcon", label: "Station Icon: LEGO Supply Box" },
-  { key: "stationW1Icon", label: "Station Icon: Worker 1" },
-  { key: "stationW2Icon", label: "Station Icon: Worker 2" },
-  { key: "stationW3Icon", label: "Station Icon: Worker 3" },
-  { key: "stationTruckIcon", label: "Station Icon: Shipping Truck" }
+  { key: "variantAImage", label: "Variant A Thumbnail (Brown/Orange)", preview: () => getChairThumbnailSvg("A") },
+  { key: "variantBImage", label: "Variant B Thumbnail (Yellow/Green)", preview: () => getChairThumbnailSvg("B") },
+  { key: "worker1AssemblyImageA", label: "Worker 1: 3-Brick Leg (Variant A)", preview: () => getWorker1LegStackSvg("A") },
+  { key: "worker1AssemblyImageB", label: "Worker 1: 3-Brick Leg (Variant B)", preview: () => getWorker1LegStackSvg("B") },
+  { key: "worker2Step1ImageA", label: "Worker 2 Step 1: Make Seat Frame (Variant A)", preview: () => getWorker2Step1Svg("A") },
+  { key: "worker2Step1ImageB", label: "Worker 2 Step 1: Make Seat Frame (Variant B)", preview: () => getWorker2Step1Svg("B") },
+  { key: "worker2Step2ImageA", label: "Worker 2 Step 2: Flip & Attach 4 Legs (Variant A)", preview: () => getWorker2Step2Svg("A") },
+  { key: "worker2Step2ImageB", label: "Worker 2 Step 2: Flip & Attach 4 Legs (Variant B)", preview: () => getWorker2Step2Svg("B") },
+  { key: "worker2Step3ImageA", label: "Worker 2 Step 3: Flip Upright Complete (Variant A)", preview: () => getWorker2Step3Svg("A") },
+  { key: "worker2Step3ImageB", label: "Worker 2 Step 3: Flip Upright Complete (Variant B)", preview: () => getWorker2Step3Svg("B") },
+  { key: "worker3Step1ImageA", label: "Worker 3 Step 1: Assemble Backrest (Variant A)", preview: () => getWorker3Step1Svg("A") },
+  { key: "worker3Step1ImageB", label: "Worker 3 Step 1: Assemble Backrest (Variant B)", preview: () => getWorker3Step1Svg("B") },
+  { key: "worker3Step2ImageA", label: "Worker 3 Step 2: Attach to Seat Base (Variant A)", preview: () => getWorker3Step2Svg("A") },
+  { key: "worker3Step2ImageB", label: "Worker 3 Step 2: Attach to Seat Base (Variant B)", preview: () => getWorker3Step2Svg("B") },
+  { key: "worker3Step3ImageA", label: "Worker 3 Step 3: Completed LEGO Chair (Variant A)", preview: () => getWorker3Step3Svg("A") },
+  { key: "worker3Step3ImageB", label: "Worker 3 Step 3: Completed LEGO Chair (Variant B)", preview: () => getWorker3Step3Svg("B") },
+  { key: "stationBoxIcon", label: "Station Icon: LEGO Supply Box", preview: () => getLegoBoxIconSvg() },
+  { key: "stationW1Icon", label: "Station Icon: Worker 1", preview: () => getWorkerIconSvg(true) },
+  { key: "stationW2Icon", label: "Station Icon: Worker 2", preview: () => getWorkerIconSvg(false) },
+  { key: "stationW3Icon", label: "Station Icon: Worker 3", preview: () => getWorkerIconSvg(false) },
+  { key: "stationTruckIcon", label: "Station Icon: Shipping Truck", preview: () => getTruckIconSvg() }
 ];
 
 // ============================================================================
@@ -4030,7 +4051,7 @@ function renderAdminPanel() {
       <div class="image-slot-card">
         <strong style="font-size:0.82rem;">${slot.label}</strong>
         <div class="image-slot-preview">
-          ${url ? `<img src="${url}" alt="${slot.label}" />` : `<span style="font-size:0.75rem;color:#64748b;">Using Default Blueprint SVG</span>`}
+          ${url ? `<img src="${url}" alt="${slot.label}" />` : (slot.preview ? slot.preview() : `<span style="font-size:0.75rem;color:#64748b;">Using Default Blueprint</span>`)}
         </div>
         <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-upload-slot="${slot.key}" />
         ${url ? `<button type="button" class="btn-secondary" data-clear-slot="${slot.key}">Restore Default SVG</button>` : ""}
@@ -4607,6 +4628,7 @@ function downloadFile(filename, content, mime) {
 // ============================================================================
 function createDefaultState() {
   return {
+    sequenceAlignmentVersion: 2,
     applicationSettings: {
       appTitleW1: "WORKER 1 APP BLUEPRINT — LEG SUB-ASSEMBLY STATION",
       appTitleW2: "WORKER 2 APP BLUEPRINT — SEAT BASE & LEG ASSEMBLY",
@@ -4636,13 +4658,20 @@ function createDefaultState() {
     productionInstructions: {
       variantAImage: "",
       variantBImage: "",
-      worker1AssemblyImage: "",
-      worker2Step1Image: "",
-      worker2Step2Image: "",
-      worker2Step3Image: "",
-      worker3Step1Image: "",
-      worker3Step2Image: "",
-      worker3Step3Image: "",
+      worker1AssemblyImageA: "",
+      worker1AssemblyImageB: "",
+      worker2Step1ImageA: "",
+      worker2Step1ImageB: "",
+      worker2Step2ImageA: "",
+      worker2Step2ImageB: "",
+      worker2Step3ImageA: "",
+      worker2Step3ImageB: "",
+      worker3Step1ImageA: "",
+      worker3Step1ImageB: "",
+      worker3Step2ImageA: "",
+      worker3Step2ImageB: "",
+      worker3Step3ImageA: "",
+      worker3Step3ImageB: "",
       stationBoxIcon: "",
       stationW1Icon: "",
       stationW2Icon: "",
@@ -4663,22 +4692,22 @@ function createDefaultState() {
       worker2: [
         { seq: 1, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "IN_PROGRESS" },
         { seq: 2, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
-        { seq: 3, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
+        { seq: 3, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
         { seq: 4, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
         { seq: 5, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
-        { seq: 6, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
+        { seq: 6, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
         { seq: 7, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
         { seq: 8, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" }
       ],
       worker3: [
-        { seq: 1, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "IN_PROGRESS" },
+        { seq: 1, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "IN_PROGRESS" },
         { seq: 2, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
         { seq: 3, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
-        { seq: 4, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
-        { seq: 5, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
+        { seq: 4, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
+        { seq: 5, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
         { seq: 6, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" },
         { seq: 7, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" },
-        { seq: 8, variant: "A", colorLabel: "Brown/Orange", enabled: true, status: "PENDING" }
+        { seq: 8, variant: "B", colorLabel: "Yellow/Green", enabled: true, status: "PENDING" }
       ]
     },
     activeWorker1Seq: 1,
@@ -5024,11 +5053,31 @@ async function runSafeHandoffTransaction(transactionFn, activityEntry) {
 // ============================================================================
 // SECTION 04: FIREBASE CONNECTION & REAL-TIME LISTENERS
 // ============================================================================
+function normalizeAlignedSequences(st) {
+  if (!st || !st.productionSequences) return st;
+  if ((st.sequenceAlignmentVersion || 0) < 2) {
+    const w1 = st.productionSequences.worker1 || [];
+    ["worker2", "worker3"].forEach((key) => {
+      const list = st.productionSequences[key];
+      if (!Array.isArray(list)) return;
+      list.forEach((item) => {
+        const match = w1.find((x) => x.seq === item.seq);
+        if (match) {
+          item.variant = match.variant;
+          item.colorLabel = match.colorLabel;
+        }
+      });
+    });
+    st.sequenceAlignmentVersion = 2;
+  }
+  return st;
+}
+
 function startLocalSyncFallback(statusLabel = "Demo Mode (Local Multi-Tab Sync)") {
   try {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (saved) {
-      appStore.state = { ...createDefaultState(), ...JSON.parse(saved) };
+      appStore.state = normalizeAlignedSequences({ ...createDefaultState(), ...JSON.parse(saved) });
     } else {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appStore.state));
     }
@@ -5125,7 +5174,7 @@ async function initializeBackendSync() {
       stateRef,
       async (snapshot) => {
         if (snapshot.exists()) {
-          appStore.state = { ...createDefaultState(), ...snapshot.data() };
+          appStore.state = normalizeAlignedSequences({ ...createDefaultState(), ...snapshot.data() });
         } else {
           await fsMod.setDoc(stateRef, appStore.state);
         }
